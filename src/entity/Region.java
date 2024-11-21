@@ -5,14 +5,29 @@ package entity;
  */
 public class Region {
     public String code;
-    public String fullCode;
     public String name;
-    public Level level;
+    public Integer level;
     public String levelName;
     public String parentCode;
 
     @SuppressWarnings("NonAsciiCharacters")
     public enum Level {
-        省级, 地级, 县级, 乡级, 村级
+        未知(-1),
+        国级(0),
+        省级(1),
+        地级(2),
+        县级(3),
+        ;
+
+        private final int value;
+
+        Level(int value) {
+            this.value = value;
+        }
+
+        public int getValue() {
+            return value;
+        }
+
     }
 }
