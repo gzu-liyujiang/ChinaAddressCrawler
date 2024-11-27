@@ -15379,6 +15379,20 @@
 		"parentCode":"460000"
 	},
 	{
+		"code":"460321",
+		"level":3,
+		"levelName":"县级",
+		"name":"西沙区",
+		"parentCode":"460300"
+	},
+	{
+		"code":"460322",
+		"level":3,
+		"levelName":"县级",
+		"name":"南沙区",
+		"parentCode":"460300"
+	},
+	{
 		"code":"460400",
 		"level":2,
 		"levelName":"地级",

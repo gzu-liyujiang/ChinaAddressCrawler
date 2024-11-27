@@ -46,6 +46,13 @@ public class CrawlerUtils {
 
     public static void crawlMcaGov(Year year) throws IOException {
         MyLog.enable(true);
+        if (MessyUtils.existsFile("json/region_mca_%d.json".formatted(year.getValue()))) {
+            String json = MessyUtils.readFromFile("json/region_mca_%d.json".formatted(year.getValue()));
+            List<Region> matchList = JSON.parseArray(json, Region.class);
+            MyLog.debug("解析到的总数量为：" + matchList.size());
+            saveAsSQL(year, matchList);
+            return;
+        }
         SslUtils.ignoreSsl();
         String url = switch (year) {
             case MCA_1980 -> "https://www.mca.gov.cn/mzsj/tjbz/a/201713/201708040959.html";
@@ -119,7 +126,7 @@ public class CrawlerUtils {
                     // 跳过无效的 tr/td 标签
                     continue;
                 } else if (StringUtil.isBlank(regionCode)) {
-                    // 适配：三沙市下的区没有编码
+                    // 三沙市下的区没有编码
                     level = Region.Level.未知;
                     parentCode = "";
                 } else if (regionCode.endsWith("0000")) {
@@ -133,15 +140,33 @@ public class CrawlerUtils {
                     parentCode = regionCode.substring(0, 4) + "00";
                 }
                 Region region = new Region();
-                region.code = regionCode;
                 region.name = regionName;
+                region.code = regionCode;
+                region.parentCode = parentCode;
                 region.level = level.getValue();
                 region.levelName = level.name();
-                region.parentCode = parentCode;
                 if (regionCode.matches("^[1-9]\\d{5}$")) {
                     matchList.add(region);
                 } else {
                     ignoreList.add(region);
+                    // 三沙市下的区没有编码
+                    if ("西沙区".equals(regionName)) {
+                        Region xisha = new Region();
+                        xisha.name = regionName;
+                        xisha.code = "460321";
+                        xisha.parentCode = "460300";
+                        xisha.level = Region.Level.县级.getValue();
+                        xisha.levelName = Region.Level.县级.name();
+                        matchList.add(xisha);
+                    } else if ("南沙区".equals(regionName)) {
+                        Region nasha = new Region();
+                        nasha.name = regionName;
+                        nasha.code = "460322";
+                        nasha.parentCode = "460300";
+                        nasha.level = Region.Level.县级.getValue();
+                        nasha.levelName = Region.Level.县级.name();
+                        matchList.add(nasha);
+                    }
                 }
             }
         }
@@ -156,14 +181,15 @@ public class CrawlerUtils {
         StringBuilder sb = new StringBuilder();
         sb.append("-- 国家民政部，%d年中华人民共和国县以上行政区划代码\n".formatted(year.getValue()));
         sb.append("SET FOREIGN_KEY_CHECKS = 0;\n");
-        sb.append("REPLACE INTO `region_mca` (`code`, `name`, `level`, `parent_code`) VALUES\n");
+        sb.append("REPLACE INTO `region_mca` (`name`, `code`, `parent_code`, `level`, `version`) VALUES\n");
         int i = 0, n = regions.size();
         for (Region region : regions) {
             sb.append("(");
-            sb.append("'").append(region.code).append("', ");
             sb.append("'").append(region.name).append("', ");
+            sb.append("'").append(region.code).append("', ");
+            sb.append("'").append(region.parentCode).append("', ");
             sb.append("'").append(region.level).append("', ");
-            sb.append("'").append(region.parentCode).append("'");
+            sb.append("'").append(year.getValue()).append("'");
             sb.append(i == n - 1 ? ");\n" : "), \n");
             i++;
         }
