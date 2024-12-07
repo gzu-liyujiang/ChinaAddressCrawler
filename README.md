@@ -6,7 +6,8 @@
 - JSON 文件 [region_mca_{year}.json](./json/region_mca_2023.json) 为历年的中国行政区划的 JSON 格式的数据。
 - SQL 脚本 [region_mca_schema.sql](./sql/region_mca_schema.sql) 为中国行政区划数据的 MySQL 数据库表结构。
 - SQL 脚本 [region_mca_data.sql](./sql/region_mca_data.sql) 为历年行政区划数据合并，*每年一更*，可直接用于根据区划代码查询省市区县信息。
-- SQL 脚本 [region_mca_data_latlng.sql](./sql/region_mca_data_latlng.sql) 为带经纬度的历年行政区划数据合并，可直接用于根据经纬度查询省市区县信息。
+- GeoJSON 文件 [{code}.geoJson](./GeoJSON/100000.geoJson) 为带经纬度的行政区划数据，可直接用于根据经纬度查询省市区县信息。
+- CSV 文件 [ok_data_level4.csv](./csv/ok_data_level4.csv) 为 AreaCity-JsSpider-StatsGov 采集整理的行政区划数据，涵盖乡镇级别，比较齐全。
 
 ## 参考资料
 
