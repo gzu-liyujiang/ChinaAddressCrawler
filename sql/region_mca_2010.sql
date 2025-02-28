@@ -1,4 +1,4 @@
--- 鍥藉姘戞斂閮紝2010骞翠腑鍗庝汉姘戝叡鍜屽浗鍘夸互涓婅鏀垮尯鍒掍唬鐮乗nSET FOREIGN_KEY_CHECKS = 0;
+SET FOREIGN_KEY_CHECKS = 0;
 REPLACE INTO `china_region_mca` (`name`, `code`, `parent_code`, `level`, `version`) VALUES
 ('北京市', '110000', '000000', '1', '2010'), 
 ('东城区', '110101', '110100', '3', '2010'), 
@@ -3221,4 +3221,3 @@ REPLACE INTO `china_region_mca` (`name`, `code`, `parent_code`, `level`, `versio
 ('图木舒克市', '659003', '659000', '3', '2010'), 
 ('五家渠市', '659004', '659000', '3', '2010');
 SET FOREIGN_KEY_CHECKS = 1;
- = 1;

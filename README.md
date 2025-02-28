@@ -1,6 +1,6 @@
 # ChinaAddressCrawler
 
-> 中国行政区域抓取整理，运行环境建议：`OpenJDK 21 + IntelliJ IDEA`
+> [中国行政区域抓取](https://gitee.com/li_yu_jiang/ChinaAddressCrawler)整理，运行环境建议：`OpenJDK 21 + IntelliJ IDEA`
 
 > 国家统计局的数据已失效，放弃之，仅维护来源于国家民政部的数据，包括省级（省/直辖市/自治区/特别行政区）、地级（地级市/地区/自治州/盟）、县级（县/市辖区/县级市/自治县/旗/自治旗/特区/林区/矿区/工农区）。
 

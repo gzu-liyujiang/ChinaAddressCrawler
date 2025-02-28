@@ -182,6 +182,8 @@ public class CrawlerUtils {
         List<Region> list = new ArrayList<>();
         for (CrawlerYear year : CrawlerYear.values()) {
             List<Region> data = loadData(year);
+            saveAsSQL(year, data);
+            saveAsCSV(year, data);
             MyLog.debug("Loading data for year %s is: %s".formatted(year.getValue(), data.size()));
             for (Region it : data) {
                 it.version = String.valueOf(year.getValue());
@@ -248,11 +250,11 @@ public class CrawlerUtils {
         StringBuilder sb = new StringBuilder();
         sb.append("name,code,parent_code,level,version\r\n");
         for (Region region : regions) {
-            sb.append(region.name).append(",");
-            sb.append(region.code).append(",");
-            sb.append(region.parentCode).append(",");
+            sb.append("\"").append(region.name).append("\",");
+            sb.append("\"").append(region.code).append("\",");
+            sb.append("\"").append(region.parentCode).append("\",");
             sb.append(region.level).append(",");
-            sb.append(region.version).append("\r\n");
+            sb.append("\"").append(region.version).append("\"\r\n");
         }
         FileUtils.saveToFile("csv/region_mca_%s.csv".formatted(version), sb.toString());
     }
