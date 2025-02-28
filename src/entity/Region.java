@@ -1,5 +1,7 @@
 package entity;
 
+import java.util.Objects;
+
 /**
  * @author 大定府羡民（QQ：1032694760）
  */
@@ -9,14 +11,30 @@ public class Region {
     public Integer level;
     public String levelName;
     public String parentCode;
+    public String version;
 
-    @SuppressWarnings("NonAsciiCharacters")
+    @Override
+    public boolean equals(Object object) {
+        if (this == object) {
+            return true;
+        }
+        if (!(object instanceof Region region)) {
+            return false;
+        }
+        return Objects.equals(code, region.code);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(code);
+    }
+
     public enum Level {
-        未知(-1),
-        国级(0),
-        省级(1),
-        地级(2),
-        县级(3),
+        UNKNOWN(-1),
+        COUNTRY(0),
+        PROVINCE(1),
+        CITY(2),
+        COUNTY(3),
         ;
 
         private final int value;
@@ -30,4 +48,5 @@ public class Region {
         }
 
     }
+
 }

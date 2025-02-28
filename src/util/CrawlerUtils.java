@@ -3,6 +3,7 @@ package util;
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONWriter;
 import entity.Region;
+import enums.CrawlerYear;
 import logger.MyLog;
 import org.jsoup.Jsoup;
 import org.jsoup.internal.StringUtil;
@@ -13,6 +14,7 @@ import org.jsoup.select.Elements;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 
 /**
@@ -20,37 +22,25 @@ import java.util.List;
  *
  * @author 大定府羡民（QQ：1032694760）
  */
-@SuppressWarnings({"NonAsciiCharacters"})
 public class CrawlerUtils {
-    public enum Year {
-        MCA_1980(1980),
-        MCA_1990(1990),
-        MCA_2000(2000),
-        MCA_2010(2010),
-        MCA_2020(2020),
-        MCA_2021(2021),
-        MCA_2022(2022),
-        MCA_2023(2023),
-        ;
 
-        private final int value;
-
-        Year(int value) {
-            this.value = value;
-        }
-
-        public int getValue() {
-            return value;
-        }
+    private CrawlerUtils() {
+        super();
     }
 
-    public static void crawlMcaGov(Year year) throws IOException {
+    public static void crawlMcaGov(CrawlerYear year) throws IOException {
         MyLog.enable(true);
-        if (MessyUtils.existsFile("json/region_mca_%d.json".formatted(year.getValue()))) {
-            String json = MessyUtils.readFromFile("json/region_mca_%d.json".formatted(year.getValue()));
+        String filePath = "json/region_mca_%d.json".formatted(year.getValue());
+        if (FileUtils.existsFile(filePath)) {
+            MyLog.debug("%s year has been crawled: %s".formatted(year.getValue(), filePath));
+            String json = FileUtils.readFromFile(filePath);
             List<Region> matchList = JSON.parseArray(json, Region.class);
-            MyLog.debug("解析到的总数量为：" + matchList.size());
+            MyLog.debug("The total number resolved is: " + matchList.size());
             saveAsSQL(year, matchList);
+            saveAsCSV(year, matchList);
+            if (year == Arrays.stream(CrawlerYear.values()).sorted().toList().getLast()) {
+                mergeAllData();
+            }
             return;
         }
         SslUtils.ignoreSsl();
@@ -63,6 +53,7 @@ public class CrawlerUtils {
             case MCA_2021 -> "https://www.mca.gov.cn/mzsj/xzqh/2021/20211201.html";
             case MCA_2022 -> "https://www.mca.gov.cn/mzsj/xzqh/2022/202201xzqh.html";
             case MCA_2023 -> "https://www.mca.gov.cn/mzsj/xzqh/2023/202301xzqh.html";
+            //case MCA_2024 -> throw new RuntimeException("The MCA has not yet released data for this year");
         };
         Document document = Jsoup.connect(url)
                 .header("Accept", "*/*")
@@ -121,22 +112,22 @@ public class CrawlerUtils {
                 String parentCode;
                 List<String> skipKeywords = Arrays.asList("单位名称", "行政区划名称", "省直辖县级行政单位");
                 if ((StringUtil.isBlank(regionCode) && StringUtil.isBlank(regionName)) ||
-                        skipKeywords.contains(regionCode) || skipKeywords.contains(regionName)
+                    skipKeywords.contains(regionCode) || skipKeywords.contains(regionName)
                 ) {
                     // 跳过无效的 tr/td 标签
                     continue;
                 } else if (StringUtil.isBlank(regionCode)) {
                     // 三沙市下的区没有编码
-                    level = Region.Level.未知;
+                    level = Region.Level.UNKNOWN;
                     parentCode = "";
                 } else if (regionCode.endsWith("0000")) {
-                    level = Region.Level.省级;
+                    level = Region.Level.PROVINCE;
                     parentCode = "000000";
                 } else if (regionCode.endsWith("00")) {
-                    level = Region.Level.地级;
+                    level = Region.Level.CITY;
                     parentCode = regionCode.substring(0, 2) + "0000";
                 } else {
-                    level = Region.Level.县级;
+                    level = Region.Level.COUNTY;
                     parentCode = regionCode.substring(0, 4) + "00";
                 }
                 Region region = new Region();
@@ -145,6 +136,7 @@ public class CrawlerUtils {
                 region.parentCode = parentCode;
                 region.level = level.getValue();
                 region.levelName = level.name();
+                region.version = String.valueOf(year.getValue());
                 if (regionCode.matches("^[1-9]\\d{5}$")) {
                     matchList.add(region);
                 } else {
@@ -155,33 +147,74 @@ public class CrawlerUtils {
                         xisha.name = regionName;
                         xisha.code = "460321";
                         xisha.parentCode = "460300";
-                        xisha.level = Region.Level.县级.getValue();
-                        xisha.levelName = Region.Level.县级.name();
+                        xisha.level = Region.Level.COUNTY.getValue();
+                        xisha.levelName = Region.Level.COUNTY.name();
                         matchList.add(xisha);
                     } else if ("南沙区".equals(regionName)) {
                         Region nasha = new Region();
                         nasha.name = regionName;
                         nasha.code = "460322";
                         nasha.parentCode = "460300";
-                        nasha.level = Region.Level.县级.getValue();
-                        nasha.levelName = Region.Level.县级.name();
+                        nasha.level = Region.Level.COUNTY.getValue();
+                        nasha.levelName = Region.Level.COUNTY.name();
                         matchList.add(nasha);
                     }
                 }
             }
         }
-        MyLog.debug("正则匹配的总数量为：" + matchList.size());
-        MyLog.debug("正则未匹配的总数量为：" + ignoreList.size());
+        MyLog.debug("The total number of regular matches is: " + matchList.size());
+        FileUtils.saveToFile(filePath, JSON.toJSONString(matchList, JSONWriter.Feature.PrettyFormat));
+        MyLog.debug("The total number of regular unmatched is: " + ignoreList.size());
+        FileUtils.saveToFile("json/region_mca_%d_ignore.json".formatted(year.getValue()), JSON.toJSONString(ignoreList, JSONWriter.Feature.PrettyFormat));
         saveAsSQL(year, matchList);
-        MessyUtils.saveToFile("json/region_mca_%d.json".formatted(year.getValue()), JSON.toJSONString(matchList, JSONWriter.Feature.PrettyFormat));
-        MessyUtils.saveToFile("json/region_mca_%d_ignore.json".formatted(year.getValue()), JSON.toJSONString(ignoreList, JSONWriter.Feature.PrettyFormat));
+        saveAsCSV(year, matchList);
+        if (year == Arrays.stream(CrawlerYear.values()).sorted().toList().getLast()) {
+            mergeAllData();
+        }
     }
 
-    private static void saveAsSQL(Year year, List<Region> regions) {
+    private static void mergeAllData() {
+        MyLog.enable(true);
+        List<Region> list = new ArrayList<>();
+        for (CrawlerYear year : CrawlerYear.values()) {
+            List<Region> data = loadData(year);
+            MyLog.debug("Loading data for year %s is: %s".formatted(year.getValue(), data.size()));
+            for (Region it : data) {
+                it.version = String.valueOf(year.getValue());
+                list.removeIf(region -> it.code.equals(region.code));
+                list.add(it);
+            }
+        }
+        MyLog.debug("The total number of merged is: %s".formatted(list.size()));
+        String filePath = "json/region_mca_data.json";
+        FileUtils.saveToFile(filePath, JSON.toJSONString(list, JSONWriter.Feature.PrettyFormat));
+        saveAsSQL("data", list);
+        saveAsCSV("data", list);
+    }
+
+    private static List<Region> loadData(CrawlerYear year) {
+        String filePath = "json/region_mca_%d.json".formatted(year.getValue());
+        if (!FileUtils.existsFile(filePath)) {
+            return new ArrayList<>();
+        }
+        String json = FileUtils.readFromFile(filePath);
+        return JSON.parseArray(json, Region.class);
+    }
+
+    private static void saveAsSQL(CrawlerYear year, List<Region> regions) {
+        saveAsSQL(String.valueOf(year.getValue()), regions);
+    }
+
+    private static void saveAsSQL(String version, List<Region> regions) {
+        for (Region region : regions) {
+            if (region.version == null) {
+                region.version = version;
+            }
+        }
+        regions.sort(Comparator.comparing(o -> o.code));
         StringBuilder sb = new StringBuilder();
-        sb.append("-- 国家民政部，%d年中华人民共和国县以上行政区划代码\n".formatted(year.getValue()));
         sb.append("SET FOREIGN_KEY_CHECKS = 0;\n");
-        sb.append("REPLACE INTO `region_mca` (`name`, `code`, `parent_code`, `level`, `version`) VALUES\n");
+        sb.append("REPLACE INTO `china_region_mca` (`name`, `code`, `parent_code`, `level`, `version`) VALUES\n");
         int i = 0, n = regions.size();
         for (Region region : regions) {
             sb.append("(");
@@ -189,12 +222,35 @@ public class CrawlerUtils {
             sb.append("'").append(region.code).append("', ");
             sb.append("'").append(region.parentCode).append("', ");
             sb.append("'").append(region.level).append("', ");
-            sb.append("'").append(year.getValue()).append("'");
+            sb.append("'").append(region.version).append("'");
             sb.append(i == n - 1 ? ");\n" : "), \n");
             i++;
         }
         sb.append("SET FOREIGN_KEY_CHECKS = 1;\n");
-        MessyUtils.saveToFile("sql/region_mca_%d.sql".formatted(year.getValue()), sb.toString());
+        FileUtils.saveToFile("sql/region_mca_%s.sql".formatted(version), sb.toString());
+    }
+
+    private static void saveAsCSV(CrawlerYear year, List<Region> regions) {
+        saveAsCSV(String.valueOf(year.getValue()), regions);
+    }
+
+    private static void saveAsCSV(String version, List<Region> regions) {
+        for (Region region : regions) {
+            if (region.version == null) {
+                region.version = version;
+            }
+        }
+        regions.sort(Comparator.comparing(o -> o.code));
+        StringBuilder sb = new StringBuilder();
+        sb.append("name,code,parent_code,level,version\r\n");
+        for (Region region : regions) {
+            sb.append(region.name).append(",");
+            sb.append(region.code).append(",");
+            sb.append(region.parentCode).append(",");
+            sb.append(region.level).append(",");
+            sb.append(region.version).append("\r\n");
+        }
+        FileUtils.saveToFile("csv/region_mca_%s.csv".formatted(version), sb.toString());
     }
 
 }

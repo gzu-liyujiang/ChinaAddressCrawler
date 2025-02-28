@@ -1,3 +1,4 @@
+import enums.CrawlerYear;
 import util.CrawlerUtils;
 
 import java.io.IOException;
@@ -15,7 +16,7 @@ import java.io.IOException;
 public class MainApplication {
 
     public static void main(String[] args) throws IOException {
-        CrawlerUtils.crawlMcaGov(CrawlerUtils.Year.MCA_2023);
+        CrawlerUtils.crawlMcaGov(CrawlerYear.MCA_2023);
     }
 
 }

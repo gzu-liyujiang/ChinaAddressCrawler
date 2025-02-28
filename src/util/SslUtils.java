@@ -13,6 +13,10 @@ import java.security.cert.X509Certificate;
  */
 public class SslUtils {
 
+    private SslUtils() {
+        super();
+    }
+
     public static void ignoreSsl() {
         try {
             TrustManager[] trustManagers = new TrustManager[1];
