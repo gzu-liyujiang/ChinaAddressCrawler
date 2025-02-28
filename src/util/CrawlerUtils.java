@@ -46,9 +46,13 @@ public class CrawlerUtils {
         SslUtils.ignoreSsl();
         String url = switch (year) {
             case MCA_1980 -> "https://www.mca.gov.cn/mzsj/tjbz/a/201713/201708040959.html";
+            case MCA_1985 -> "https://www.mca.gov.cn/mzsj/tjbz/a/201713/201708220858.html";
             case MCA_1990 -> "https://www.mca.gov.cn/mzsj/tjbz/a/201713/201708041018.html";
+            case MCA_1995 -> "https://www.mca.gov.cn/mzsj/tjbz/a/201713/201708220913.html";
             case MCA_2000 -> "https://www.mca.gov.cn/mzsj/tjbz/a/201713/201708220923.html";
+            case MCA_2005 -> "https://www.mca.gov.cn/mzsj/tjbz/a/201713/201708220935.html";
             case MCA_2010 -> "https://www.mca.gov.cn/mzsj/tjbz/a/201713/201708220946.html";
+            case MCA_2015 -> "https://www.mca.gov.cn/mzsj/tjbz/a/2015/201706011127.html";
             case MCA_2020 -> "https://www.mca.gov.cn/mzsj/xzqh/2020/20201201.html";
             case MCA_2021 -> "https://www.mca.gov.cn/mzsj/xzqh/2021/20211201.html";
             case MCA_2022 -> "https://www.mca.gov.cn/mzsj/xzqh/2022/202201xzqh.html";

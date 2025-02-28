@@ -1,0 +1,26 @@
+[
+	{
+		"code":"行政区划代码",
+		"level":3,
+		"levelName":"COUNTY",
+		"name":"行政区划名称",
+		"parentCode":"行政区划00",
+		"version":"1985"
+	},
+	{
+		"code":"注：1.1985年行政区划变更依据《中华人民共和国行政区划简册-1986》及《中华人民共和国行政区划代码》国家标准。",
+		"level":3,
+		"levelName":"COUNTY",
+		"name":"",
+		"parentCode":"注：1.00",
+		"version":"1985"
+	},
+	{
+		"code":"2.行政区划代码不含香港特别行政区、澳门特别行政区和台湾省。",
+		"level":3,
+		"levelName":"COUNTY",
+		"name":"",
+		"parentCode":"2.行政00",
+		"version":"1985"
+	}
+]

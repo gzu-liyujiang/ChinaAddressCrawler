@@ -1,0 +1,10 @@
+[
+	{
+		"code":"行政区划代码",
+		"level":3,
+		"levelName":"COUNTY",
+		"name":"单位名称",
+		"parentCode":"行政区划00",
+		"version":"2015"
+	}
+]
