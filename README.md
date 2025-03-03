@@ -1,3 +1,5 @@
+[//]: # (@formatter:off)
+
 # ChinaAddressCrawler
 
 > [中国行政区域抓取](https://gitee.com/li_yu_jiang/ChinaAddressCrawler)整理，运行环境建议：`OpenJDK 21 + IntelliJ IDEA`
