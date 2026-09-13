@@ -57,7 +57,8 @@ public class CrawlerUtils {
             case MCA_2021 -> "https://www.mca.gov.cn/mzsj/xzqh/2021/20211201.html";
             case MCA_2022 -> "https://www.mca.gov.cn/mzsj/xzqh/2022/202201xzqh.html";
             case MCA_2023 -> "https://www.mca.gov.cn/mzsj/xzqh/2023/202301xzqh.html";
-            //case MCA_2024 -> throw new RuntimeException("The MCA has not yet released data for this year");
+            case MCA_2024 -> "https://www.mca.gov.cn/mzsj/xzqh/2025/202401xzqh.html";
+            case MCA_2025, MCA_2026 -> throw new RuntimeException("The MCA has not yet released data for this year");
         };
         Document document = Jsoup.connect(url)
                 .header("Accept", "*/*")

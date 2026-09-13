@@ -23,7 +23,9 @@ public enum CrawlerYear {
     MCA_2021(2021),
     MCA_2022(2022),
     MCA_2023(2023),
-    //MCA_2024(2024),
+    MCA_2024(2024),
+    MCA_2025(2025),
+    MCA_2026(2026),
     ;
 
     private final int value;
